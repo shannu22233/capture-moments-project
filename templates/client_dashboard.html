@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Discover Photographers — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Client Discovery Dashboard</span>
+    <h1>Find Your Ideal Photographer</h1>
+    <p>Search across Bengaluru, Hyderabad, Chennai, Mumbai, Delhi, and Tirupati, filter by rating and INR budget, and book open dates.</p>
+  </div>
+</section>
+
+<div class="container">
+  <form class="filter-bar" id="photographerFilterForm">
+    <div class="form-group">
+      <label for="filterSearch">Search Name or Style</label>
+      <input type="text" id="filterSearch" class="form-control" placeholder="e.g. Aarav, haldi, candid..." />
+    </div>
+    <div class="form-group">
+      <label for="filterLocation">Your City / Area</label>
+      <input type="text" id="filterLocation" list="indianLocationOptions" class="form-control" placeholder="e.g. Bengaluru, Hyderabad, Tirupati..." />
+      <datalist id="indianLocationOptions">
+        <option value="Bengaluru"></option>
+        <option value="Hyderabad"></option>
+        <option value="Chennai"></option>
+        <option value="Mumbai"></option>
+        <option value="Delhi"></option>
+        <option value="Tirupati"></option>
+      </datalist>
+    </div>
+    <div class="form-group">
+      <label for="filterCategory">Specialization</label>
+      <select id="filterCategory" class="form-control">
+        <option value="">All Categories</option>
+        <option value="Wedding & Pre-Wedding">Wedding &amp; Pre-Wedding</option>
+        <option value="Haldi & Sangeet">Haldi &amp; Sangeet</option>
+        <option value="Maternity & Baby Shoot">Maternity &amp; Baby Shoot</option>
+        <option value="Candid Event Photography">Candid Event Photography</option>
+        <option value="Corporate & Portraits">Corporate &amp; Portraits</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="filterRating">Min Rating</label>
+      <select id="filterRating" class="form-control">
+        <option value="">Any Rating</option>
+        <option value="4.0">4.0+ &#9733;</option>
+        <option value="4.5">4.5+ &#9733;</option>
+        <option value="4.8">4.8+ &#9733;</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="filterMaxPrice">Max Starting Price</label>
+      <select id="filterMaxPrice" class="form-control">
+        <option value="">Any Budget</option>
+        <option value="10000">Up to &#8377;10,000</option>
+        <option value="20000">Up to &#8377;20,000</option>
+        <option value="35000">Up to &#8377;35,000</option>
+        <option value="50000">Up to &#8377;50,000</option>
+      </select>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <button type="submit" class="btn btn-primary">Search</button>
+      <button type="button" class="btn btn-outline" id="resetFiltersBtn">Reset</button>
+    </div>
+  </form>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px;">
+    <p id="resultsCount" style="color: var(--text-secondary); font-weight: 600;">Loading photographers...</p>
+    {% if current_user and current_user.role == 'client' %}
+      <a href="/client/bookings" class="btn btn-dark btn-sm">View My Bookings</a>
+    {% endif %}
+  </div>
+
+  <div class="photographer-grid" id="photographersResultsGrid" style="margin-bottom: 72px;"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/client_dashboard.js') }}"></script>
+{% endblock %}

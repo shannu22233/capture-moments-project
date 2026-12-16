@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Sign In or Register — CaptureMoments{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="container">
+    <div class="auth-layout">
+      <div class="auth-side-panel">
+        <div>
+          <span class="eyebrow">Welcome to CaptureMoments</span>
+          <h1 style="font-size: 2.1rem; margin-top: 10px;" id="authPanelHeadline">Discover &amp; Book Top Photographers</h1>
+          <p style="color: rgba(250, 248, 245, 0.78); margin-top: 10px;" id="authPanelSubtext">
+            Create a client account to explore portfolios, check open dates, and manage your photography sessions.
+          </p>
+          <div class="auth-side-image">
+            <img src="https://plus.unsplash.com/premium_photo-1663076211121-36754a46de8d?auto=format&fit=crop&w=1000&q=80" alt="Indian couple photography session" />
+          </div>
+        </div>
+        <div style="font-size: 0.86rem; color: rgba(250, 248, 245, 0.72);">
+          &bull; Separate Client &amp; Photographer Dashboards<br />
+          &bull; Secure Password Hashing &amp; Session Management<br />
+          &bull; Guaranteed Double-Booking Protection
+        </div>
+      </div>
+
+      <div class="auth-form-panel">
+        <div class="role-switcher" role="tablist" aria-label="Select Account Role">
+          <button type="button" class="role-switch-btn active" data-role="client" id="roleClientBtn">Continue as Client</button>
+          <button type="button" class="role-switch-btn" data-role="photographer" id="rolePhotographerBtn">Continue as Photographer</button>
+        </div>
+
+        <div class="mode-tabs">
+          <button type="button" class="mode-tab active" data-mode="login" id="tabLoginBtn">Sign In</button>
+          <button type="button" class="mode-tab" data-mode="register" id="tabRegisterBtn">Create Account</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" class="form-control" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;" id="loginSubmitBtn">Sign In as Client</button>
+
+            <div class="demo-hint" id="demoCredentialBox">
+            <div>
+              <strong>Quick Demo Account:</strong><br />
+              <span id="demoCredText">client@capturemoments.in / Client@123</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="fillDemoBtn">Use Demo</button>
+          </div>
+        </form>
+
+        <!-- Client Registration Form -->
+        <form id="clientRegisterForm" style="display: none;">
+          <div class="form-group">
+            <label for="clientFullName">Full Name</label>
+            <input type="text" id="clientFullName" class="form-control" placeholder="e.g. Vikram Iyer" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="clientEmail">Email Address</label>
+              <input type="email" id="clientEmail" class="form-control" placeholder="vikram@example.in" required />
+            </div>
+            <div class="form-group">
+              <label for="clientPhone">Phone Number</label>
+              <input type="tel" id="clientPhone" class="form-control" placeholder="+91 98765 43210" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="clientPassword">Password (min 6 characters)</label>
+            <input type="password" id="clientPassword" class="form-control" placeholder="Create a strong password" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Create Client Account</button>
+        </form>
+
+        <!-- Photographer Registration Form -->
+        <form id="photographerRegisterForm" style="display: none;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="photoFullName">Full Name</label>
+              <input type="text" id="photoFullName" class="form-control" placeholder="e.g. Aarav Sharma" required />
+            </div>
+            <div class="form-group">
+              <label for="photoPhone">Phone Number</label>
+              <input type="tel" id="photoPhone" class="form-control" placeholder="+91 98450 11223" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="photoEmail">Email Address</label>
+              <input type="email" id="photoEmail" class="form-control" placeholder="studio@aaravsharma.in" required />
+            </div>
+            <div class="form-group">
+              <label for="photoLocation">City / Location</label>
+              <input type="text" id="photoLocation" list="indianCitiesList" class="form-control" placeholder="e.g. Bengaluru, Karnataka" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="photoExperience">Experience (Years)</label>
+              <input type="number" id="photoExperience" class="form-control" min="0" max="60" placeholder="5" required />
+            </div>
+            <div class="form-group">
+              <label for="photoSpecialization">Photography Specialization</label>
+              <select id="photoSpecialization" class="form-control" required>
+                <option value="Wedding & Pre-Wedding">Wedding &amp; Pre-Wedding</option>
+                <option value="Haldi & Sangeet">Haldi &amp; Sangeet</option>
+                <option value="Maternity & Baby Shoot">Maternity &amp; Baby Shoot</option>
+                <option value="Candid Event Photography">Candid Event Photography</option>
+                <option value="Corporate & Portraits">Corporate &amp; Portraits</option>
+              </select>
+            </div>
+          </div>
+          <datalist id="indianCitiesList">
+            <option value="Bengaluru, Karnataka"></option>
+            <option value="Hyderabad, Telangana"></option>
+            <option value="Chennai, Tamil Nadu"></option>
+            <option value="Mumbai, Maharashtra"></option>
+            <option value="Delhi, NCR"></option>
+            <option value="Tirupati, Andhra Pradesh"></option>
+          </datalist>
+          <div class="form-group">
+            <label for="photoPassword">Password (min 6 characters)</label>
+            <input type="password" id="photoPassword" class="form-control" placeholder="Create a strong password" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Create Photographer Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

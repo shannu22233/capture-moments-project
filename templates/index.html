@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}CaptureMoments — Find Your Perfect Photographer{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">India's Curated Photography Marketplace</span>
+      <h1 class="hero-title">Capture Your Moments, Find Your Perfect Photographer.</h1>
+      <p class="hero-subtitle">
+        Discover verified visual storytellers across Bengaluru, Hyderabad, Chennai, Mumbai, Delhi, and Tirupati. Explore portfolios, compare INR packages, and lock real-time studio availability.
+      </p>
+
+      <div class="hero-cta-row">
+        <a href="#role-gateway" class="btn btn-primary btn-lg">Get Started</a>
+        <a href="/discover" class="btn btn-outline-light btn-lg">Explore Photographers</a>
+      </div>
+
+      <div class="role-gateway" id="role-gateway">
+        <a href="{% if current_user and current_user.role == 'client' %}/client/dashboard{% else %}/auth?role=client{% endif %}" class="role-pill-card">
+          <strong>Continue as Client <span>&rarr;</span></strong>
+          <span>Search local talent, compare pricing, and book confirmed dates.</span>
+        </a>
+        <a href="{% if current_user and current_user.role == 'photographer' %}/photographer/dashboard{% else %}/auth?role=photographer{% endif %}" class="role-pill-card">
+          <strong>Continue as Photographer <span>&rarr;</span></strong>
+          <span>Showcase your portfolio, manage bookings, and track earnings.</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-main-frame">
+        <img src="https://plus.unsplash.com/premium_photo-1682092632793-c7d75b23718e?auto=format&fit=crop&w=1200&q=80" alt="Indian wedding editorial photography" />
+      </div>
+      <div class="hero-floating-badge">
+        <div class="hero-floating-icon">&#9733;</div>
+        <div>
+          <strong style="display: block; font-size: 0.95rem;">Real-Time Slot Locking</strong>
+          <span style="font-size: 0.82rem; color: var(--text-secondary);">Zero double-bookings with verified calendars</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Specializations</span>
+        <h2>Photography Categories</h2>
+      </div>
+      <a href="/discover" class="btn btn-outline">Browse All Talent</a>
+    </div>
+
+    <div class="category-grid">
+      <a href="/discover?category=Wedding%20%26%20Pre-Wedding" class="category-card">
+        <img src="https://images.unsplash.com/photo-1742891603141-95b87334ce00?auto=format&fit=crop&w=900&q=80" alt="Wedding and Pre-Wedding Photography" />
+        <div class="category-overlay">
+          <h3>Wedding &amp; Pre-Wedding</h3>
+          <p>Bridal portraits, mandap rituals &amp; destination shoots</p>
+        </div>
+      </a>
+      <a href="/discover?category=Haldi%20%26%20Sangeet" class="category-card">
+        <img src="https://plus.unsplash.com/premium_photo-1698500034742-098f7fc04163?auto=format&fit=crop&w=900&q=80" alt="Haldi and Sangeet Photography" />
+        <div class="category-overlay">
+          <h3>Haldi &amp; Sangeet</h3>
+          <p>Vibrant colours, mehndi details &amp; dance nights</p>
+        </div>
+      </a>
+      <a href="/discover?category=Maternity%20%26%20Baby%20Shoot" class="category-card">
+        <img src="https://images.unsplash.com/photo-1494564930640-264a970b5241?auto=format&fit=crop&w=900&q=80" alt="Maternity and Baby Shoot" />
+        <div class="category-overlay">
+          <h3>Maternity &amp; Baby Shoot</h3>
+          <p>Warm family milestones &amp; newborn portraits</p>
+        </div>
+      </a>
+      <a href="/discover?category=Candid%20Event%20Photography" class="category-card">
+        <img src="https://images.unsplash.com/photo-1561489396-888724a1543d?auto=format&fit=crop&w=900&q=80" alt="Candid Event Photography" />
+        <div class="category-overlay">
+          <h3>Candid Event</h3>
+          <p>Receptions, naming ceremonies &amp; celebrations</p>
+        </div>
+      </a>
+      <a href="/discover?category=Corporate%20%26%20Portraits" class="category-card">
+        <img src="https://images.unsplash.com/photo-1573166364839-1bfe9196c23e?auto=format&fit=crop&w=900&q=80" alt="Corporate and Portraits" />
+        <div class="category-overlay">
+          <h3>Corporate &amp; Portraits</h3>
+          <p>Executive headshots, summits &amp; brand stories</p>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-muted" id="featured">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">Top Rated Creatives</span>
+        <h2>Featured Photographers</h2>
+      </div>
+      <a href="/discover" class="btn btn-dark">Search All Photographers</a>
+    </div>
+
+    <div class="photographer-grid" id="featuredPhotographersGrid">
+      {% for p in featured_photographers %}
+      <article class="photographer-card">
+        <div class="card-photo-wrap">
+          <img src="{{ p.profile_photo }}" alt="{{ p.full_name }}" />
+          <span class="card-badge-spec">{{ p.specialization }}</span>
+          <span class="card-rating-pill"><span class="star">&#9733;</span> {{ '%.1f'|format(p.rating) }} ({{ p.review_count }})</span>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">{{ p.full_name }}</h3>
+          <div class="card-meta-list">
+            <span>&#128205; {{ p.location }}</span>
+            <span>&#128247; {{ p.experience_years }} yrs exp</span>
+          </div>
+          <div class="card-footer">
+            <div class="price-tag">
+              <small>Starting at</small>
+              <strong class="tabular-nums">{{ p.starting_price | inr }}</strong>
+            </div>
+            <a href="/photographer/{{ p.id }}" class="btn btn-dark btn-sm">View Profile</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container dual-cta-grid">
+    <div class="dual-cta-card">
+      <div>
+        <span class="eyebrow">For Clients</span>
+        <h3 style="margin: 10px 0 12px;">Book the right lens for your story</h3>
+        <p>Filter photographers by location, rating, and starting budget. Check open calendar dates and lock your session in seconds.</p>
+      </div>
+      <div>
+        <a href="{% if current_user and current_user.role == 'client' %}/client/dashboard{% else %}/auth?role=client{% endif %}" class="btn btn-primary">Continue as Client</a>
+      </div>
+    </div>
+
+    <div class="dual-cta-card dark">
+      <div>
+        <span class="eyebrow">For Photographers</span>
+        <h3 style="margin: 10px 0 12px;">Run your studio bookings effortlessly</h3>
+        <p>Publish your portfolio, control your available time slots, respond to incoming requests, and monitor monthly revenue from one dashboard.</p>
+      </div>
+      <div>
+        <a href="{% if current_user and current_user.role == 'photographer' %}/photographer/dashboard{% else %}/auth?role=photographer{% endif %}" class="btn btn-primary">Continue as Photographer</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

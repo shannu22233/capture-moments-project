@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" fill="none">
+  <defs>
+    <radialGradient id="portLight" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#D7995B" stop-opacity="0.7"/>
+      <stop offset="60%" stop-color="#2D2622"/>
+      <stop offset="100%" stop-color="#141312"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="750" fill="url(#portLight)"/>
+  <circle cx="300" cy="295" r="145" stroke="#C48341" stroke-width="2" stroke-opacity="0.45"/>
+  <circle cx="300" cy="275" r="78" fill="#181513"/>
+  <path d="M150 750 C150 530 215 430 300 430 C385 430 450 530 450 750 Z" fill="#181513"/>
+  <circle cx="300" cy="275" r="64" stroke="#E5B682" stroke-width="1.5" stroke-opacity="0.35"/>
+</svg>

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}{{ photographer.full_name }} — CaptureMoments{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div style="padding-top: 22px;">
+    <a href="/client/dashboard" style="font-size: 0.9rem; font-weight: 600; color: var(--text-secondary);">&larr; Back to Photographers</a>
+  </div>
+
+  <!-- Photographer Profile Header -->
+  <section class="profile-header-card">
+    <div class="profile-avatar-lg">
+      <img src="{{ photographer.profile_photo }}" alt="{{ photographer.full_name }}" id="profilePhotoImg" />
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center;">
+      <span class="eyebrow">{{ photographer.specialization }} Photographer</span>
+      <h1 style="font-size: clamp(1.9rem, 3vw, 2.6rem); margin-top: 6px;">{{ photographer.full_name }}</h1>
+
+      <div class="profile-stats-row">
+        <span class="stat-chip">&#128205; {{ photographer.location }}</span>
+        <span class="stat-chip">&#128247; {{ photographer.experience_years }} Years Experience</span>
+        <span class="stat-chip">&#9733; {{ '%.1f'|format(photographer.rating) }} ({{ photographer.review_count }} reviews)</span>
+        <span class="stat-chip tabular-nums">Starting at {{ photographer.starting_price | inr }}</span>
+      </div>
+
+      <p style="color: var(--text-secondary); max-width: 720px; margin-bottom: 14px;">
+        {{ photographer.about }}
+      </p>
+      <p style="font-size: 0.9rem; color: var(--text-muted);">
+        <strong>Pricing &amp; Packages:</strong> {{ photographer.pricing_details }}
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Content + Booking Calendar -->
+  <div class="profile-grid-layout">
+    <div>
+      <!-- Portfolio / Gallery -->
+      <section class="panel-card">
+        <h2>Portfolio &amp; Gallery</h2>
+        <div class="portfolio-grid" id="portfolioGrid">
+          {% for img_url in photographer.portfolio_images %}
+          <div class="portfolio-item" data-src="{{ img_url }}">
+            <img src="{{ img_url }}" alt="{{ photographer.full_name }} portfolio sample {{ loop.index }}" />
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Customer Ratings & Reviews -->
+      <section class="panel-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 12px;">
+          <h2 style="margin-bottom: 0;">Customer Reviews ({{ photographer.review_count }})</h2>
+          <div style="font-size: 1.1rem; font-weight: 700;">
+            <span style="color: #D97706;">&#9733;</span> {{ '%.1f'|format(photographer.rating) }} / 5.0
+          </div>
+        </div>
+
+        <div id="reviewsList">
+          {% if reviews %}
+            {% for r in reviews %}
+            <article class="review-item">
+              <div class="review-head">
+                <strong>{{ r.client_name }}</strong>
+                <span style="color: #D97706; font-weight: 700;">
+                  {% for _ in range(r.rating) %}&#9733;{% endfor %}
+                </span>
+              </div>
+              <p style="color: var(--text-secondary); font-size: 0.93rem;">{{ r.comment }}</p>
+              <small style="color: var(--text-muted);">{{ r.created_at[:10] }}</small>
+            </article>
+            {% endfor %}
+          {% else %}
+            <p style="color: var(--text-muted);">No reviews yet. Be the first client to share your experience after a completed session!</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <!-- Booking Calendar & Reservation Form -->
+    <aside class="panel-card" style="position: sticky; top: 94px;">
+      <h2>Book a Session</h2>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 16px;">
+        Select an open date (green outline) and choose an available time slot. Booked slots are locked automatically.
+      </p>
+
+      <div class="calendar-box">
+        <div class="calendar-header">
+          <button type="button" class="btn btn-outline btn-sm" id="calPrevBtn">&larr;</button>
+          <strong id="calMonthLabel">Month Year</strong>
+          <button type="button" class="btn btn-outline btn-sm" id="calNextBtn">&rarr;</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div class="calendar-days" id="calendarDaysGrid"></div>
+      </div>
+
+      <div id="slotPickerSection">
+        <label style="font-size: 0.86rem; font-weight: 700; display: block;">Available Time Slots <span id="selectedDateLabel" style="color: var(--accent);"></span></label>
+        <div class="slot-grid" id="timeSlotsContainer">
+          <p style="font-size: 0.86rem; color: var(--text-muted);">Select a highlighted date on the calendar to view open slots.</p>
+        </div>
+      </div>
+
+      <form id="bookingForm">
+        <input type="hidden" id="bookingPhotographerId" value="{{ photographer.id }}" />
+        <input type="hidden" id="bookingAvailabilityId" />
+
+        <div class="form-group">
+          <label for="bookingEventType">Event Type</label>
+          <select id="bookingEventType" class="form-control" required>
+            <option value="">Select event type...</option>
+            <option value="Wedding & Pre-Wedding">Wedding &amp; Pre-Wedding</option>
+            <option value="Haldi & Sangeet">Haldi &amp; Sangeet</option>
+            <option value="Maternity & Baby Shoot">Maternity &amp; Baby Shoot</option>
+            <option value="Candid Event Photography">Candid Event Photography</option>
+            <option value="Corporate & Portraits">Corporate &amp; Portraits</option>
+            <option value="Engagement / Roka Ceremony">Engagement / Roka Ceremony</option>
+            <option value="Naming Ceremony / Griha Pravesh">Naming Ceremony / Griha Pravesh</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="bookingEventLocation">Event Location / Venue</label>
+          <input type="text" id="bookingEventLocation" class="form-control" placeholder="e.g. Palace Grounds, Bengaluru or Taj Falaknuma, Hyderabad" required />
+        </div>
+
+        <div class="form-group">
+          <label for="bookingNotes">Additional Requirements</label>
+          <textarea id="bookingNotes" class="form-control" placeholder="Tell the photographer about your vision, group size, lighting preferences, or timeline..."></textarea>
+        </div>
+
+        {% if current_user and current_user.role == 'client' %}
+          <button type="submit" class="btn btn-primary" style="width: 100%;" id="submitBookingBtn">Submit Booking Request</button>
+        {% elif current_user and current_user.role == 'photographer' %}
+          <div class="demo-hint" style="margin-top: 0;">
+            <span>You are signed in as a Photographer. Sign in with a Client account to book sessions.</span>
+          </div>
+        {% else %}
+          <a href="/auth?role=client" class="btn btn-dark" style="width: 100%;">Sign In as Client to Book</a>
+        {% endif %}
+      </form>
+    </aside>
+  </div>
+</div>
+
+<!-- Lightbox Modal -->
+<div class="modal-backdrop" id="lightboxModal">
+  <img src="" alt="Expanded portfolio image" class="lightbox-img" id="lightboxImg" />
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.INITIAL_AVAILABILITY = {{ availability | tojson }};
+  window.PHOTOGRAPHER_ID = {{ photographer.id | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/photographer_profile.js') }}"></script>
+{% endblock %}

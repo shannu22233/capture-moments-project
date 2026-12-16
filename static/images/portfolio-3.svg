@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="famBg" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6C4930"/>
+      <stop offset="55%" stop-color="#D19457"/>
+      <stop offset="100%" stop-color="#F7DFC2"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#famBg)"/>
+  <path d="M0 430 Q400 370 800 430 L800 600 L0 600 Z" fill="#2A241E"/>
+  <circle cx="310" cy="295" r="26" fill="#1A1715"/>
+  <path d="M280 326 L340 326 L352 465 L268 465 Z" fill="#1A1715"/>
+  <circle cx="400" cy="340" r="19" fill="#1A1715"/>
+  <path d="M380 364 L420 364 L426 465 L374 465 Z" fill="#1A1715"/>
+  <circle cx="482" cy="300" r="24" fill="#1A1715"/>
+  <path d="M454 330 L510 330 L520 465 L444 465 Z" fill="#1A1715"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1815"/>
+      <stop offset="45%" stop-color="#5B3A24"/>
+      <stop offset="78%" stop-color="#C48341"/>
+      <stop offset="100%" stop-color="#F2C894"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="62%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#FFF2D6" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#E5A25D" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#E5A25D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <circle cx="496" cy="276" r="240" fill="url(#sun)"/>
+  <circle cx="140" cy="140" r="38" fill="#F8D8AC" fill-opacity="0.14"/>
+  <circle cx="210" cy="195" r="22" fill="#F8D8AC" fill-opacity="0.18"/>
+  <circle cx="670" cy="120" r="48" fill="#F8D8AC" fill-opacity="0.12"/>
+  <path d="M0 440 Q220 390 420 430 T800 415 L800 600 L0 600 Z" fill="#181512" fill-opacity="0.88"/>
+  <!-- Architectural arch -->
+  <path d="M70 600 L70 210 C70 110 180 70 270 120 L270 600" stroke="#2D241E" stroke-width="26" fill="none" opacity="0.65"/>
+  <!-- Editorial couple silhouette -->
+  <circle cx="465" cy="312" r="22" fill="#12100E"/>
+  <path d="M438 340 C438 334 492 334 492 340 L504 510 L426 510 Z" fill="#12100E"/>
+  <circle cx="520" cy="322" r="20" fill="#12100E"/>
+  <path d="M495 348 C495 342 544 342 546 348 L568 515 L485 515 Z" fill="#12100E"/>
+  <!-- Viewfinder corner guides -->
+  <path d="M36 66 L36 36 L66 36 M734 36 L764 36 L764 66 M36 534 L36 564 L66 564 M734 564 L764 564 L764 534" stroke="#FAF8F5" stroke-width="2" stroke-opacity="0.45"/>
+</svg>
