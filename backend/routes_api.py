@@ -46,8 +46,9 @@ def _get_json() -> dict:
 
 def _booking_service() -> BookingService:
     db_path = current_app.config["DATABASE_PATH"]
-    notifier = NotificationService(current_app.config.get("NOTIFICATION_BACKEND", "local"))
-    return BookingService(db_path, notifier)
+    region_name = current_app.config.get("AWS_REGION", "ap-southeast-2")
+    notifier = NotificationService(region_name=region_name)
+    return BookingService(db_path, notifier, region_name=region_name)
 
 
 # ---------------------------------------------------------------------------

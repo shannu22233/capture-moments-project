@@ -15,6 +15,8 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
 
-    # Future AWS Configuration Placeholders (unused locally)
-    STORAGE_BACKEND = os.environ.get("STORAGE_BACKEND", "sqlite")  # Future: "dynamodb"
-    NOTIFICATION_BACKEND = os.environ.get("NOTIFICATION_BACKEND", "local")  # Future: "sns"
+    # AWS Configuration
+    AWS_REGION = os.environ.get("AWS_REGION", "ap-southeast-2")
+    DYNAMODB_BOOKINGS_TABLE = os.environ.get("DYNAMODB_BOOKINGS_TABLE", "capturemoments-bookings")
+    STORAGE_BACKEND = os.environ.get("STORAGE_BACKEND", "sqlite")
+    NOTIFICATION_BACKEND = "sns"

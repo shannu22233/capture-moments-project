@@ -1,7 +1,11 @@
 """Business logic services separated from HTTP routes and SQL queries."""
-
+import logging
+import os
 from datetime import date, datetime
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
+
+import boto3
+from botocore.exceptions import BotoCoreError, ClientError
 
 from database.repositories import (
     AvailabilityRepository,
@@ -9,16 +13,26 @@ from database.repositories import (
     PhotographerRepository,
     ReviewRepository,
 )
-from backend.notifications import NotificationService
+from backend.notifications import DEFAULT_AWS_REGION, NotificationService
+
+logger = logging.getLogger(__name__)
 
 
 class BookingService:
-    def __init__(self, db_path: str, notifier: NotificationService):
+    def __init__(
+        self,
+        db_path: str,
+        notifier: NotificationService,
+        region_name: Optional[str] = None,
+    ):
         self.bookings = BookingRepository(db_path)
         self.photographers = PhotographerRepository(db_path)
         self.availability = AvailabilityRepository(db_path)
         self.reviews = ReviewRepository(db_path)
         self.notifier = notifier
+        self.region_name = region_name or os.getenv("AWS_REGION", DEFAULT_AWS_REGION)
+        self.dynamodb = boto3.resource("dynamodb", region_name=self.region_name)
+        self.table = self.dynamodb.Table("capturemoments-bookings")
 
     def create_booking(
         self,
@@ -41,10 +55,36 @@ class BookingService:
             event_location=event_location,
             notes=notes,
         )
+
+        try:
+            self.table.put_item(
+                Item={
+                    "booking_id": str(booking["id"]),
+                    "client_id": str(client["id"]),
+                    "photographer_id": str(photographer_id),
+                    "availability_id": str(availability_id),
+                    "event_type": event_type,
+                    "event_location": event_location,
+                    "notes": notes,
+                }
+            )
+            logger.info("Saved booking_id=%s to DynamoDB table capturemoments-bookings", booking["id"])
+        except ClientError as exc:
+            error_info = exc.response.get("Error", {})
+            logger.error(
+                "DynamoDB ClientError saving booking_id=%s (%s): %s",
+                booking["id"],
+                error_info.get("Code", "Unknown"),
+                error_info.get("Message", str(exc)),
+            )
+        except BotoCoreError as exc:
+            logger.error("DynamoDB BotoCoreError saving booking_id=%s: %s", booking["id"], exc)
+
         self.notifier.notify_booking_event(
             "BOOKING_CREATED",
             photographer["email"],
-            f"New {event_type} booking request from {client['full_name']} on {booking['booking_date']} ({booking['time_slot']}).",
+            f"New {event_type} booking request from {client['full_name']} on {booking['booking_date']}",
+            recipient_phone=client["phone"],
         )
         return booking
 

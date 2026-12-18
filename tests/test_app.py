@@ -1,17 +1,40 @@
 """Comprehensive test suite for CaptureMoments."""
 
 import io
+import logging
 import os
 import tempfile
 from datetime import date, timedelta
+from unittest.mock import MagicMock, patch
 
 import pytest
+from botocore.exceptions import ClientError
 
 from app import create_app
 
 
 @pytest.fixture()
-def client_app():
+def aws_mocks():
+    mock_sns_client = MagicMock()
+    mock_sns_client.publish.return_value = {"MessageId": "test-msg-id-123"}
+
+    mock_table = MagicMock()
+    mock_dynamodb_resource = MagicMock()
+    mock_dynamodb_resource.Table.return_value = mock_table
+
+    with patch("backend.notifications.boto3.client", return_value=mock_sns_client) as sns_ctor, \
+         patch("backend.services.boto3.resource", return_value=mock_dynamodb_resource) as ddb_ctor:
+        yield {
+            "sns_ctor": sns_ctor,
+            "sns_client": mock_sns_client,
+            "ddb_ctor": ddb_ctor,
+            "ddb_resource": mock_dynamodb_resource,
+            "ddb_table": mock_table,
+        }
+
+
+@pytest.fixture()
+def client_app(aws_mocks):
     fd, db_path = tempfile.mkstemp(suffix=".db")
     os.close(fd)
     upload_dir = tempfile.mkdtemp()
@@ -289,4 +312,97 @@ def test_cross_user_isolation_validation_and_slot_management(client_app):
     )
     # Aarav's pending booking belongs to client_1 (Vikram), so Meera cannot cancel it
     assert c_other.post(f"/api/bookings/{pending_booking['id']}/cancel").status_code == 403
+
+
+def test_booking_writes_to_dynamodb_and_sends_sns_alert_in_ap_southeast_2(client_app, aws_mocks, caplog):
+    c_session = client_app.test_client()
+    p_session = client_app.test_client()
+
+    p_session.post(
+        "/api/auth/login",
+        json={"email": "aarav@capturemoments.in", "password": "Photo@123", "role": "photographer"},
+    )
+    dash = p_session.get("/api/photographer/dashboard").get_json()
+    open_slot = next(s for s in dash["availability"] if not s["is_booked"])
+    photographer_id = dash["profile"]["id"]
+
+    c_session.post(
+        "/api/auth/login",
+        json={"email": "client@capturemoments.in", "password": "Client@123", "role": "client"},
+    )
+
+    with caplog.at_level(logging.INFO):
+        res = c_session.post(
+            "/api/bookings",
+            json={
+                "photographer_id": photographer_id,
+                "availability_id": open_slot["id"],
+                "event_type": "Portrait Session",
+                "event_location": "Cubbon Park, Bengaluru",
+                "notes": "Morning light",
+            },
+        )
+
+    assert res.status_code == 201
+    booking = res.get_json()["booking"]
+
+    aws_mocks["sns_ctor"].assert_called_with("sns", region_name="ap-southeast-2")
+    aws_mocks["ddb_ctor"].assert_called_with("dynamodb", region_name="ap-southeast-2")
+    aws_mocks["ddb_resource"].Table.assert_called_with("capturemoments-bookings")
+
+    aws_mocks["ddb_table"].put_item.assert_called_once()
+    put_kwargs = aws_mocks["ddb_table"].put_item.call_args.kwargs
+    assert put_kwargs["Item"]["booking_id"] == str(booking["id"])
+    assert put_kwargs["Item"]["event_type"] == "Portrait Session"
+
+    aws_mocks["sns_client"].publish.assert_called_once()
+    pub_kwargs = aws_mocks["sns_client"].publish.call_args.kwargs
+    assert pub_kwargs["PhoneNumber"].startswith("+")
+    assert "BOOKING_CREATED" in pub_kwargs["Message"]
+    assert "test-msg-id-123" in caplog.text
+
+
+def test_booking_logs_clean_client_errors_on_aws_failure(client_app, aws_mocks, caplog):
+    c_session = client_app.test_client()
+    p_session = client_app.test_client()
+
+    p_session.post(
+        "/api/auth/login",
+        json={"email": "priya@capturemoments.in", "password": "Photo@123", "role": "photographer"},
+    )
+    dash = p_session.get("/api/photographer/dashboard").get_json()
+    open_slot = next(s for s in dash["availability"] if not s["is_booked"])
+    photographer_id = dash["profile"]["id"]
+
+    c_session.post(
+        "/api/auth/login",
+        json={"email": "client@capturemoments.in", "password": "Client@123", "role": "client"},
+    )
+
+    aws_mocks["ddb_table"].put_item.side_effect = ClientError(
+        {"Error": {"Code": "ResourceNotFoundException", "Message": "Requested resource not found"}},
+        "PutItem",
+    )
+    aws_mocks["sns_client"].publish.side_effect = ClientError(
+        {"Error": {"Code": "InvalidParameter", "Message": "Invalid parameter: PhoneNumber"}},
+        "Publish",
+    )
+
+    with caplog.at_level(logging.ERROR):
+        res = c_session.post(
+            "/api/bookings",
+            json={
+                "photographer_id": photographer_id,
+                "availability_id": open_slot["id"],
+                "event_type": "Engagement",
+                "event_location": "Jubilee Hills, Hyderabad",
+                "notes": "",
+            },
+        )
+
+    assert res.status_code == 201
+    assert "DynamoDB ClientError" in caplog.text
+    assert "ResourceNotFoundException" in caplog.text
+    assert "SNS ClientError" in caplog.text
+    assert "InvalidParameter" in caplog.text
 
