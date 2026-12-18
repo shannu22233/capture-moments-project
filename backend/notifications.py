@@ -8,13 +8,15 @@ from botocore.exceptions import BotoCoreError, ClientError
 logger = logging.getLogger(__name__)
 
 DEFAULT_AWS_REGION = "ap-southeast-2"
+DEFAULT_TOPIC_ARN = "arn:aws:sns:ap-southeast-2:931858724796:booking_notifications"
 
 
 class NotificationService:
     """AWS SNS-only notification service for booking alerts."""
 
-    def __init__(self, region_name: Optional[str] = None):
+    def __init__(self, region_name: Optional[str] = None, topic_arn: Optional[str] = None):
         self.region_name = region_name or os.getenv("AWS_REGION", DEFAULT_AWS_REGION)
+        self.topic_arn = topic_arn or os.getenv("SNS_TOPIC_ARN", DEFAULT_TOPIC_ARN)
         self.sns = boto3.client("sns", region_name=self.region_name)
 
     def notify_booking_event(
@@ -22,34 +24,34 @@ class NotificationService:
         event_name: str,
         recipient_email: str,
         summary: str,
-        recipient_phone: str,
+        recipient_phone: str = "",
     ) -> Optional[str]:
-        if not recipient_phone:
-            logger.warning("SNS alert skipped for event=%s: no recipient_phone provided.", event_name)
-            return None
+        message = f"Booking Update: {event_name}\n\n{summary}"
+        if recipient_email:
+            message += f"\nRecipient Email: {recipient_email}"
+        if recipient_phone:
+            message += f"\nRecipient Phone: {recipient_phone}"
 
-        phone = str(recipient_phone).strip()
-        if not phone.startswith("+"):
-            phone = f"+91{phone}"
+        subject = f"Booking Update: {event_name}"[:100]  # SNS email subjects max 100 chars
 
-        message = f"Booking Update: {event_name} - {summary}"
         try:
             response = self.sns.publish(
-                PhoneNumber=phone,
+                TopicArn=self.topic_arn,
+                Subject=subject,
                 Message=message,
             )
             message_id = response.get("MessageId")
-            logger.info("SNS alert delivered to %s | MessageId=%s", phone, message_id)
+            logger.info("SNS topic alert published to %s | MessageId=%s", self.topic_arn, message_id)
             return message_id
         except ClientError as exc:
             error_info = exc.response.get("Error", {})
             logger.error(
                 "SNS ClientError for %s (%s): %s",
-                phone,
+                self.topic_arn,
                 error_info.get("Code", "Unknown"),
                 error_info.get("Message", str(exc)),
             )
             return None
         except BotoCoreError as exc:
-            logger.error("SNS BotoCoreError for %s: %s", phone, exc)
+            logger.error("SNS BotoCoreError for %s: %s", self.topic_arn, exc)
             return None
